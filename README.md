@@ -21,3 +21,15 @@ The script installs and configures:
 - Firewalld
 - Systemctl
 - Git
+
+## Run the lab
+
+Use a disposable RPM-based VM with systemd. The setup replaces the default Nginx index page and opens HTTP when firewalld is available.
+
+```bash
+sudo ./setup_nginx.sh
+systemctl is-active nginx
+curl -fsS http://localhost/
+```
+
+`setup_nginx.sh` calls `install_packages.sh nginx`. The installer detects `dnf` or `yum` and skips packages already installed. Run `sudo ./install_packages.sh` by itself to install the original lab tools: curl, wget, vim, git, and tree.

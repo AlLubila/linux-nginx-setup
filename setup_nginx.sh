@@ -1,44 +1,23 @@
 #!/bin/bash
+set -e
 
-WEB_ROOT="usr/share/nginx/html"
+WEB_ROOT="/usr/share/nginx/html"
 HTML_FILE="$WEB_ROOT/index.html"
 
 # check root
-if [[$EUID -ne 0]]; then
+if [[ $EUID -ne 0 ]]; then
 echo "Please run this script with sudo or as root."
 exit 1
 fi
 
-# Detect package manager
-if command -v dnf > /dev/null 2>&1; then
- PKG_MANAGER="dnf"
-elif command -v yum > /dev/null 2>&1; then
-PKG_MANAGER="yum"
-else
-echo "No supported package manager found."
-exit 1
-fi
-
-echo "Using package manager: $PKG_MANAGER"
-
-# Install nginx if not installed
-
-if rpm -q nginx > /dev/null 2>&1; then
-echo "Nginx is already installed."
-else 
-echo "Installing Nginx..."
-$PKG_MANAGER install nginx -y
-fi
+bash "$(dirname -- "$0")/install_packages.sh" nginx
 
 # start and enable nginx
 echo "Starting Nginx service..."
-system start nginx
-
-echo "Enabling Nginx at boot..."
-systemctl enable nginx
+systemctl enable --now nginx
 
 # Start firewalld if available
-if systemctl list-unit-files | grep -q firewalld; then
+if systemctl cat firewalld.service > /dev/null 2>&1; then
 echo "Starting firewalld..."
 systemctl start firewalld
 
@@ -83,18 +62,3 @@ echo
 echo "Nginx setup completed."
 echo "Open this in your browser:"
 echo "http://$(hostname -I | awk '{print $1}')"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
